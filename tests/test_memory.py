@@ -88,8 +88,28 @@ def test_plan_does_not_fit_and_warnings() -> None:
     assert any("BF16" in w for w in t4.warnings)
     a100 = plan_memory(small, get_gpu("A100-80GB"), get_quant("fp8"), 2, 1, 1024)
     assert any("W8A16" in w for w in a100.warnings)
+    assert not any("pre-Ampere" in w for w in a100.warnings)
     with pytest.raises(PlannerError):
         plan_memory(small, get_gpu("L4"), get_quant("fp8"), 2, 1, 0)
+
+
+@pytest.mark.parametrize("quant", ["fp8", "mxfp4"])
+def test_pre_ampere_gpu_flags_unsupported_quant(quant: str) -> None:
+    # vLLM's FP8 and MXFP4 methods require compute capability 8.0; a T4 (7.5) cannot load them,
+    # so the planner must not claim a W8A16 fallback there.
+    mem = plan_memory(load_model("gpt-oss-20b"), get_gpu("T4"), get_quant(quant), 2, 1, 1024)
+    assert any("pre-Ampere" in w for w in mem.warnings)
+    assert not any("W8A16" in w for w in mem.warnings)
+
+
+def test_mxfp4_on_dense_model_warns_and_stays_16_bit() -> None:
+    spec = load_model("llama-3.1-8b")
+    mem = plan_memory(spec, get_gpu("L40S"), get_quant("mxfp4"), 2, 1, 1024)
+    bf16 = plan_memory(spec, get_gpu("L40S"), get_quant("bf16"), 2, 1, 1024)
+    assert mem.weights_bytes == bf16.weights_bytes
+    assert any("dense" in w for w in mem.warnings)
+    moe = plan_memory(load_model("gpt-oss-20b"), get_gpu("L40S"), get_quant("mxfp4"), 2, 1, 1024)
+    assert not any("dense" in w for w in moe.warnings)
 
 
 def test_breakdown_sums_to_gpu_memory() -> None:

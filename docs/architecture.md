@@ -59,7 +59,7 @@ of the math core and artifact generator that keeps the same operation order. Dri
 **parity vectors** (see ADR 0005):
 
 1. `python -m capacity_planner.vectors` writes `site/vectors.json` (inputs plus Python outputs for
-   21 plans, 3 manifests, 3 config parses and 2 fleets) and copies the catalogs to `site/data/`.
+   23 plans, 3 manifests, 3 config parses and 2 fleets) and copies the catalogs to `site/data/`.
 2. `tests/test_vectors.py` fails if those files are stale.
 3. `tests_js/parity.mjs` (Node in CI, before every Pages deploy) and `tests_js/parity.html` (any
    browser) recompute every vector with `planner.js` and compare: numbers to a relative

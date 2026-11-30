@@ -245,8 +245,16 @@ def plan_memory(
     warnings: list[str] = []
     if spec.max_position_embeddings and ctx > spec.max_position_embeddings:
         warnings.append(f"ctx {ctx} exceeds the model's max_position_embeddings {spec.max_position_embeddings}")
-    if quant.compute == "fp8" and gpu.fp8_tflops is None:
+    # bf16_supported doubles as "compute capability >= 8.0" (Ampere+): only pre-Ampere parts lack BF16.
+    if quant.name in ("fp8", "mxfp4") and not gpu.bf16_supported:
+        warnings.append(
+            f"{gpu.id} is pre-Ampere: vLLM's {quant.name} kernels need compute capability 8.0+, "
+            "so this configuration will not load; use awq/gptq or fp16"
+        )
+    elif quant.compute == "fp8" and gpu.fp8_tflops is None:
         warnings.append(f"{gpu.id} has no FP8 tensor cores: vLLM runs FP8 weight-only (W8A16), modeled at FP16 peak")
+    if quant.scope == "experts" and not spec.is_moe:
+        warnings.append(f"{quant.name} applies to MoE expert weights only; this model is dense, so weights stay 16-bit")
     if quant.name == "bf16" and not gpu.bf16_supported:
         warnings.append(f"{gpu.id} does not support BF16; weights load as FP16 (same size)")
 
