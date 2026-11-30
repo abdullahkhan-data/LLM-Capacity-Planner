@@ -1406,7 +1406,8 @@
     "prompt_max": 6000,
     "output_max": 2000,
     "ttft_ms": 800.0,
-    "itl_ms": 40.0
+    "itl_ms": 40.0,
+    "min_replicas": 2
    },
    "output": {
     "recommendation": "Recommended: 1x A100-80GB bf16 x 9 replica(s) - fewest GPUs (add prices to rank by cost). 27 users/replica (limited by itl) -> 1.69 req/s per replica; 9 replica(s) for 15.00 req/s peak = 9 GPU(s), 99% busy at peak. Runner-up: 1x L40S fp8 with 14 GPU(s).",

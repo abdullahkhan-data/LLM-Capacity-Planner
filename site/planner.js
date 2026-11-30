@@ -798,7 +798,7 @@ export function candidateLabel(c) {
 
 const pct0 = (x) => `${(x * 100).toFixed(0)}%`;
 
-export function evaluateCandidate(spec, cand, traffic, target, eff, vllm) {
+export function evaluateCandidate(spec, cand, traffic, target, eff, vllm, minReplicas = 1) {
   const infeasible = (reason, slo = null) => ({
     candidate: cand, feasible: false, slo, replicas: 0, gpus: 0, requestsPerSPerReplica: 0.0,
     usdPerHour: null, usdPerMillionOutput: null, peakUtilization: 0.0, reason,
@@ -816,7 +816,7 @@ export function evaluateCandidate(spec, cand, traffic, target, eff, vllm) {
   const slo = solveSlo(dep, traffic.promptMean, traffic.outputMean, target, eff);
   if (slo.point === null) return infeasible(`misses the SLO even with one user (${slo.limitedBy} too high)`, slo);
   const rps = slo.point.requestsPerS;
-  const replicas = Math.ceil(traffic.peakRequestsPerS / rps);
+  const replicas = Math.max(Math.ceil(traffic.peakRequestsPerS / rps), minReplicas);
   const gpus = replicas * cand.tp;
   const utilization = traffic.peakRequestsPerS / (replicas * rps);
   const usdHr = cand.usdPerGpuHour === null ? null : cand.usdPerGpuHour * gpus;
@@ -835,9 +835,10 @@ export function evaluateCandidate(spec, cand, traffic, target, eff, vllm) {
   };
 }
 
-export function planFleet(spec, candidates, traffic, target, eff = efficiency(), vllm = vllmAssumptions()) {
+export function planFleet(spec, candidates, traffic, target, eff = efficiency(), vllm = vllmAssumptions(), minReplicas = 1) {
   if (!candidates.length) throw new PlannerError("no candidate configurations given");
-  const options = candidates.map((c) => evaluateCandidate(spec, c, traffic, target, eff, vllm));
+  if (minReplicas < 1) throw new PlannerError("min_replicas must be >= 1");
+  const options = candidates.map((c) => evaluateCandidate(spec, c, traffic, target, eff, vllm, minReplicas));
   const feasible = options.filter((o) => o.feasible);
   const allPriced = feasible.length > 0 && feasible.every((o) => o.usdPerHour !== null);
   const key = (o) => {
