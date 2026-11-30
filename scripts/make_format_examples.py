@@ -52,7 +52,9 @@ def main() -> None:
         )
     OUT.mkdir(exist_ok=True)
     guidellm = {"_note": NOTE, "benchmarks": benchmarks}
-    (OUT / "guidellm_format_example.json").write_text(json.dumps(guidellm, indent=2) + "\n", encoding="utf-8")
+    (OUT / "guidellm_format_example.json").write_text(
+        json.dumps(guidellm, indent=2) + "\n", encoding="utf-8", newline="\n"
+    )
 
     pt = perf_point(dep, prompt, output, 16, eff)
     ttft, itl = round(pt.ttft_s * 1e3 * 1.02, 3), round(pt.itl_s * 1e3 * 0.98, 3)
@@ -65,7 +67,7 @@ def main() -> None:
         "output_sequence_length": {"unit": "tokens", "avg": float(output)},
         "output_token_throughput": {"unit": "tokens/sec", "avg": round(pt.output_tokens_per_s, 2)},
     }
-    (OUT / "aiperf_format_example.json").write_text(json.dumps(aiperf, indent=2) + "\n", encoding="utf-8")
+    (OUT / "aiperf_format_example.json").write_text(json.dumps(aiperf, indent=2) + "\n", encoding="utf-8", newline="\n")
 
     csv_text = (
         f"# {NOTE}\n"
@@ -83,7 +85,7 @@ def main() -> None:
         f"Output Token Throughput (per sec),{pt.output_tokens_per_s:.2f}\n"
         f"Request Throughput (per sec),{pt.requests_per_s:.3f}\n"
     )
-    (OUT / "genai_perf_format_example.csv").write_text(csv_text, encoding="utf-8")
+    (OUT / "genai_perf_format_example.csv").write_text(csv_text, encoding="utf-8", newline="\n")
     print(f"wrote format examples to {OUT}")
 
 
