@@ -557,6 +557,7 @@ def fleet(
     output_max: Annotated[int | None, typer.Option("--output-max", help="Longest output.")] = None,
     ttft_ms: TtftOpt = 1000.0,
     itl_ms: ItlOpt = 50.0,
+    min_replicas: Annotated[int, typer.Option("--min-replicas", help="Replica floor for availability (N+1).")] = 1,
     price: PriceOpt = None,
     example_prices: ExamplePricesOpt = False,
     mfu: MfuOpt = DEFAULT_MFU,
@@ -578,6 +579,7 @@ def fleet(
             SloTarget(ttft_ms, itl_ms),
             Efficiency(mfu, mbu),
             _vllm(gpu_memory_utilization, max_num_seqs),
+            min_replicas,
         )
     except PlannerError as exc:
         raise _fail(exc) from exc

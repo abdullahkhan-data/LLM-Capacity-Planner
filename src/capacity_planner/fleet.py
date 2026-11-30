@@ -120,6 +120,7 @@ def evaluate_candidate(
     target: SloTarget,
     eff: Efficiency | None = None,
     vllm: VllmAssumptions | None = None,
+    min_replicas: int = 1,
 ) -> FleetOption:
     def infeasible(reason: str, slo: SloResult | None = None) -> FleetOption:
         return FleetOption(cand, False, slo, 0, 0, 0.0, None, None, 0.0, reason)
@@ -138,7 +139,7 @@ def evaluate_candidate(
     if slo.point is None:
         return infeasible(f"misses the SLO even with one user ({slo.limited_by} too high)", slo)
     rps = slo.point.requests_per_s
-    replicas = math.ceil(traffic.peak_requests_per_s / rps)
+    replicas = max(math.ceil(traffic.peak_requests_per_s / rps), min_replicas)
     gpus = replicas * cand.tp
     utilization = traffic.peak_requests_per_s / (replicas * rps)
     usd_hr = None if cand.usd_per_gpu_hour is None else cand.usd_per_gpu_hour * gpus
@@ -168,11 +169,17 @@ def plan_fleet(
     target: SloTarget,
     eff: Efficiency | None = None,
     vllm: VllmAssumptions | None = None,
+    min_replicas: int = 1,
 ) -> FleetPlan:
-    """Evaluate and rank candidates. With prices for every feasible option, rank by $/hour; else by GPU count."""
+    """Evaluate and rank candidates. With prices for every feasible option, rank by $/hour; else by GPU count.
+
+    ``min_replicas`` sets a floor for availability (e.g. 2 for N+1 redundancy).
+    """
     if not candidates:
         raise PlannerError("no candidate configurations given")
-    options = [evaluate_candidate(spec, c, traffic, target, eff, vllm) for c in candidates]
+    if min_replicas < 1:
+        raise PlannerError("min_replicas must be >= 1")
+    options = [evaluate_candidate(spec, c, traffic, target, eff, vllm, min_replicas) for c in candidates]
     feasible = [o for o in options if o.feasible]
     all_priced = bool(feasible) and all(o.usd_per_hour is not None for o in feasible)
     options.sort(key=lambda o: _rank_key(o, all_priced))

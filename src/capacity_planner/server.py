@@ -118,6 +118,7 @@ class FleetRequest(BaseModel):
     output_tokens_max: int | None = Field(None, ge=1)
     ttft_ms: float = Field(gt=0)
     itl_ms: float = Field(gt=0)
+    min_replicas: int = Field(1, ge=1)
     mfu: float = Field(DEFAULT_MFU, gt=0, le=1)
     mbu: float = Field(DEFAULT_MBU, gt=0, le=1)
     engine: EngineSettings = EngineSettings()
@@ -210,6 +211,7 @@ def create_app() -> FastAPI:
                 SloTarget(req.ttft_ms, req.itl_ms),
                 Efficiency(req.mfu, req.mbu),
                 req.engine.to_assumptions(),
+                req.min_replicas,
             )
             return fleet_dict(result)
         except PlannerError as exc:

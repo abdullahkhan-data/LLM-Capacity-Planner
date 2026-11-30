@@ -104,7 +104,8 @@ export function runParity(planner, vectors, modelsJson, gpusJson) {
       requestsPerS: w.rps, promptMean: w.prompt, outputMean: w.output, promptMax: w.prompt_max,
       outputMax: w.output_max, peakFactor: w.peak_factor,
     });
-    const result = planner.planFleet(spec, candidates, traffic, { ttftMs: w.ttft_ms, itlMs: w.itl_ms });
+    const result = planner.planFleet(spec, candidates, traffic, { ttftMs: w.ttft_ms, itlMs: w.itl_ms },
+      planner.efficiency(), planner.vllmAssumptions(), w.min_replicas ?? 1);
     expect(`fleet[${i}]`, "recommendation", result.recommendation, c.output.recommendation);
     c.output.options.forEach((o, j) => {
       const a = result.options[j];
