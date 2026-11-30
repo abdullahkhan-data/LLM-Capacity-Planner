@@ -1,0 +1,20 @@
+name: Feature request
+description: A new architecture, GPU, serving engine feature or output format.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What planning question can you not answer today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: For new math, link the source (paper, engine docs, datasheet).
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered

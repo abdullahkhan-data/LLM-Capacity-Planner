@@ -1,0 +1,16 @@
+.git
+.venv
+.mypy_cache
+.ruff_cache
+.pytest_cache
+.hypothesis
+htmlcov
+build
+dist
+site
+docs
+tests
+tests_js
+benchmarks
+examples
+**/__pycache__
