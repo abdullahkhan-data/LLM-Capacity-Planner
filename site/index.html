@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LLM Capacity Planner</title>
+  <meta name="description" content="Size vLLM deployments from first principles: GPU memory, KV cache, latency, SLO-safe concurrency, fleet cost, and ready-to-apply Kubernetes manifests.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230d1416'/%3E%3Crect x='6' y='18' width='4' height='8' rx='1' fill='%2334d3be'/%3E%3Crect x='14' y='12' width='4' height='14' rx='1' fill='%2334d3be'/%3E%3Crect x='22' y='6' width='4' height='20' rx='1' fill='%2334d3be'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    try { const t = new URLSearchParams(location.search).get("theme") || localStorage.getItem("capplan-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to results</a>
+  <header class="site-header">
+    <div class="brand">
+      <h1>LLM Capacity Planner</h1>
+      <p class="tagline">First-principles sizing for vLLM: memory, latency, SLOs, cost, and deployment manifests.</p>
+    </div>
+    <nav class="header-actions" aria-label="Site">
+      <a href="methodology.html">Methodology</a>
+      <a href="https://github.com/abdullahkhan-data/llm-capacity-planner">GitHub</a>
+      <button id="theme-toggle" class="ghost" type="button" aria-label="Switch to light theme">Light</button>
+    </nav>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="Planner mode">
+    <button role="tab" id="tab-plan" aria-controls="panel-plan" aria-selected="true" data-tab="plan">Plan</button>
+    <button role="tab" id="tab-compare" aria-controls="panel-compare" aria-selected="false" data-tab="compare" tabindex="-1">Compare</button>
+    <button role="tab" id="tab-fleet" aria-controls="panel-fleet" aria-selected="false" data-tab="fleet" tabindex="-1">Fleet</button>
+  </div>
+
+  <div class="layout">
+    <form id="inputs" class="inputs" autocomplete="off" aria-label="Deployment inputs">
+      <fieldset>
+        <legend>Model</legend>
+        <label for="model">Model</label>
+        <select id="model" name="m"></select>
+        <details id="custom-wrap">
+          <summary>Paste a config.json</summary>
+          <label for="custom-config" class="sr-only">Hugging Face config.json</label>
+          <textarea id="custom-config" rows="6" spellcheck="false" placeholder='{"hidden_size": 4096, "num_hidden_layers": 32, ...}'></textarea>
+          <p class="hint" id="custom-status">Parsed locally in your browser; nothing is uploaded.</p>
+        </details>
+        <p class="hint" id="model-info"></p>
+      </fieldset>
+
+      <fieldset class="plan-only">
+        <legend>Hardware</legend>
+        <div class="row">
+          <div><label for="gpu">GPU</label><select id="gpu" name="g"></select></div>
+          <div><label for="tp">GPUs per replica (TP)</label>
+            <select id="tp" name="tp"><option>1</option><option>2</option><option>4</option><option>8</option></select></div>
+        </div>
+        <div class="row">
+          <div><label for="quant">Weights</label>
+            <select id="quant" name="q">
+              <option value="bf16">BF16</option><option value="fp16">FP16</option><option value="fp8">FP8</option>
+              <option value="int8">INT8 (W8A16)</option><option value="awq">INT4 AWQ</option>
+              <option value="gptq">INT4 GPTQ</option><option value="mxfp4">MXFP4 (MoE experts)</option>
+            </select></div>
+          <div><label for="kv">KV cache</label>
+            <select id="kv" name="kv"><option value="auto">16-bit</option><option value="fp8">FP8</option></select></div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Workload</legend>
+        <div class="row">
+          <div><label for="prompt">Prompt tokens</label><input id="prompt" name="p" type="number" min="1" step="1" value="1024" inputmode="numeric"></div>
+          <div><label for="output">Output tokens</label><input id="output" name="o" type="number" min="1" step="1" value="256" inputmode="numeric"></div>
+        </div>
+        <div class="row plan-only">
+          <div><label for="ctx">Max model length</label><input id="ctx" name="ctx" type="number" min="1" step="1" value="8192" inputmode="numeric"></div>
+          <div><label for="conc">Concurrent users <span class="muted">(0 = SLO max)</span></label><input id="conc" name="c" type="number" min="0" step="1" value="0" inputmode="numeric"></div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Targets and cost</legend>
+        <div class="row">
+          <div><label for="ttft">Mean TTFT target (ms)</label><input id="ttft" name="ttft" type="number" min="1" value="1000"></div>
+          <div><label for="itl">Mean ITL target (ms)</label><input id="itl" name="itl" type="number" min="1" value="50"></div>
+        </div>
+        <div class="plan-only">
+          <label for="price">Price per GPU-hour (USD)</label>
+          <input id="price" name="usd" type="number" min="0" step="0.01">
+          <p class="hint">Pre-filled with an <strong>illustrative example</strong>, not a quote. Enter your own rate.</p>
+        </div>
+      </fieldset>
+
+      <details class="assumptions-form">
+        <summary>Engine and efficiency assumptions</summary>
+        <div class="row">
+          <div><label for="mfu">Prefill MFU</label><input id="mfu" name="mfu" type="number" min="0.01" max="1" step="0.01" value="0.5"></div>
+          <div><label for="mbu">Decode MBU</label><input id="mbu" name="mbu" type="number" min="0.01" max="1" step="0.01" value="0.7"></div>
+        </div>
+        <div class="row">
+          <div><label for="util">gpu-memory-utilization</label><input id="util" name="util" type="number" min="0.05" max="1" step="0.01" value="0.9"></div>
+          <div><label for="seqs">max-num-seqs cap</label><input id="seqs" name="seqs" type="number" min="1" step="1" value="256"></div>
+        </div>
+        <p class="hint">MFU/MBU are uncalibrated planning defaults. Fit them to your own guidellm or aiperf results with <code>capplan calibrate</code>.</p>
+      </details>
+    </form>
+
+    <main id="main" class="results">
+      <section id="panel-plan" role="tabpanel" aria-labelledby="tab-plan">
+        <div class="verdict" id="verdict" role="status" aria-live="polite"></div>
+
+        <section class="card" aria-labelledby="mem-title">
+          <h2 id="mem-title">Per-GPU memory</h2>
+          <div class="membar" id="membar" role="img"></div>
+          <ul class="legend" id="legend"></ul>
+        </section>
+
+        <section class="kpis" id="kpis" aria-label="Key results"></section>
+
+        <section class="card" aria-labelledby="deploy-title">
+          <div class="card-head">
+            <h2 id="deploy-title">Deploy</h2>
+            <button type="button" id="copy-cmd" class="accent">Copy vLLM command</button>
+          </div>
+          <pre class="code" id="vllm-cmd" tabindex="0" aria-label="vLLM command"></pre>
+          <div class="row deploy-opts">
+            <div><label for="platform">Platform</label>
+              <select id="platform"><option value="kubernetes">Kubernetes</option><option value="openshift">OpenShift</option></select></div>
+            <div><label for="namespace">Namespace</label><input id="namespace" type="text" placeholder="optional" pattern="[a-z0-9-]*"></div>
+            <div><label for="replicas">Replicas</label><input id="replicas" type="number" min="1" value="1"></div>
+          </div>
+          <div class="btn-row">
+            <button type="button" id="download-yaml" class="accent">Download K8s YAML</button>
+            <details><summary>Preview manifest</summary><pre class="code small" id="yaml-preview" tabindex="0"></pre></details>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="notes-title">
+          <h2 id="notes-title">Notes and assumptions</h2>
+          <ul id="notes" class="notes"></ul>
+          <ul id="assumptions" class="notes muted"></ul>
+        </section>
+      </section>
+
+      <section id="panel-compare" role="tabpanel" aria-labelledby="tab-compare" hidden>
+        <section class="card">
+          <h2>Compare configurations</h2>
+          <p class="hint">Same model, workload and targets as on the left; pick up to three hardware setups.</p>
+          <div class="cmp-configs" id="cmp-configs"></div>
+          <div class="table-wrap"><table id="cmp-table" class="data"></table></div>
+        </section>
+      </section>
+
+      <section id="panel-fleet" role="tabpanel" aria-labelledby="tab-fleet" hidden>
+        <section class="card">
+          <h2>Fleet planner</h2>
+          <p class="hint">Provision replicas for peak traffic within the latency targets; cost per token is reported at average traffic.</p>
+          <div class="row three">
+            <div><label for="rps">Avg requests/s</label><input id="rps" name="rps" type="number" min="0.01" step="0.1" value="4"></div>
+            <div><label for="peak">Peak factor</label><input id="peak" name="pf" type="number" min="1" step="0.1" value="2"></div>
+            <div><label for="pmax">Longest prompt + output</label><input id="pmax" name="mlen" type="number" min="0" step="1" value="0" title="0 = twice the means"></div>
+          </div>
+          <div class="row">
+            <div><label for="minrep">Min replicas (availability)</label><input id="minrep" name="minrep" type="number" min="1" step="1" value="2"></div>
+          </div>
+          <h3>Candidates</h3>
+          <div id="fleet-cands" class="cands"></div>
+          <button type="button" id="add-cand" class="ghost">Add candidate</button>
+          <p class="recommendation" id="fleet-rec" role="status" aria-live="polite"></p>
+          <div class="table-wrap"><table id="fleet-table" class="data"></table></div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <p>Estimates from a roofline model with documented assumptions, not measurements. Validate with a load test (guidellm, aiperf) and calibrate before committing hardware.
+      <a href="methodology.html">How the numbers are computed</a>.</p>
+    <p class="muted">Apache-2.0. Example GPU prices are placeholders, not vendor quotes.</p>
+  </footer>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

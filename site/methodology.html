@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Planner Methodology</title>
+  <meta name="description" content="Formulas and assumptions behind the LLM Capacity Planner: weights, KV cache, vLLM memory accounting, roofline latency, SLO solver, fleet sizing and calibration.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    try { const t = new URLSearchParams(location.search).get("theme") || localStorage.getItem("capplan-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
+</head>
+<body data-tab="plan">
+  <header class="site-header">
+    <div class="brand">
+      <h1>Methodology</h1>
+      <p class="tagline">Every number the planner shows comes from the formulas below. The full write-up with references lives in
+        <a href="https://github.com/abdullahkhan-data/llm-capacity-planner/blob/main/docs/methodology.md">docs/methodology.md</a>.</p>
+    </div>
+    <nav class="header-actions" aria-label="Site"><a href="./">Back to the calculator</a></nav>
+  </header>
+  <main class="prose">
+    <h2>1. Model architecture</h2>
+    <p>Specs are parsed from the Hugging Face <code>config.json</code>. Parameters are counted from the architecture
+      (attention projections, gated MLP with three matrices, experts, router, norms, biases, embeddings) rather than copied
+      from model cards; the test suite checks the counts against published figures.</p>
+
+    <h2>2. Weights</h2>
+    <pre>bytes = quantized_params x bits_per_weight / 8 + other_params x 2
+bits_per_weight = bits + (scale_bits + zero_bits) / group_size</pre>
+    <p>INT4 AWQ/GPTQ with group 128, an FP16 scale and a 4-bit zero point costs 4.15625 bits. Embeddings, LM head, router,
+      norms and biases stay 16-bit. MXFP4 (gpt-oss) applies to MoE experts only: 4 + 8/32 = 4.25 bits.</p>
+
+    <h2>3. KV cache</h2>
+    <pre>standard / GQA : 2 x kv_heads_per_rank x head_dim x layers x dtype_bytes   per token
+MLA (DeepSeek) : (kv_lora_rank + qk_rope_head_dim) x layers x dtype_bytes    per token, replicated on every TP rank
+sliding window : those layers keep at most min(ctx, window) tokens</pre>
+    <p>Example: Llama-3.1-8B in BF16 stores 32 x 8 x 128 x 2 x 2 = 131,072 bytes per token. vLLM's paged allocator reserves
+      whole blocks (16 tokens by default), so a sequence holds <code>ceil(ctx / 16)</code> blocks per full-attention layer.</p>
+
+    <h2>4. vLLM memory budget</h2>
+    <pre>KV pool = gpu_memory_utilization x GPU memory - weights / tp - activation peak - CUDA graphs - non-torch
+max sequences = floor(KV pool / KV bytes per full-length sequence)</pre>
+    <p>The activation peak is an estimate of vLLM's profiling pass (<code>max_num_batched_tokens</code> tokens through
+      the largest layer, plus FP32 logits). CUDA graphs (0.5 GiB) and non-torch memory (0.5 GiB) are explicit
+      allowances: read the real values from your vLLM startup log and override them.</p>
+
+    <h2>5. Latency (roofline)</h2>
+    <pre>prefill FLOPs = 2 x N_active x P + 2 x heads x (d_qk + d_v) x causal_pairs(P)
+t_prefill     = max(FLOPs / (peak x MFU), bytes / (bandwidth x MBU))
+t_decode(B)   = max(B x FLOPs_per_token / (peak x MFU), (weights_read(B) + B x KV(ctx)) / (bandwidth x MBU))</pre>
+    <p>For MoE, a decode step reads only the experts the batch touches: with uniform routing the expected fraction is
+      <code>1 - (1 - k/E)^B</code>. Peaks are dense datasheet numbers; FP8 GEMMs use the FP8 peak only on GPUs with FP8
+      tensor cores.</p>
+
+    <h2>6. Concurrency, SLOs and cost</h2>
+    <pre>round T   = c x t_prefill + O x t_decode(c)        (c users, P prompt and O output tokens each)
+TTFT      = t_prefill + rho x t_prefill / (2 (1 - rho)),   rho = (c - 1) t_prefill / T
+ITL       = t_decode(c) + (c - 1) x t_prefill / O
+throughput = c x O / T,   requests/s = c / T,   $/1M tokens = price x GPUs / (tokens/s x 3600) x 1e6</pre>
+    <p>The SLO solver raises <code>c</code> until mean TTFT or ITL crosses its target, or KV memory or
+      <code>max_num_seqs</code> runs out. The fleet planner divides peak request rate by <code>c / T</code> (Little's law)
+      to get replicas, and reports cost per token at average traffic.</p>
+
+    <h2>7. Defaults (assumptions, not measurements)</h2>
+    <table>
+      <thead><tr><th>Assumption</th><th>Default</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>Prefill MFU</td><td>0.50</td><td>Typical planning value for large GEMMs; calibrate with your results.</td></tr>
+        <tr><td>Decode MBU</td><td>0.70</td><td>Typical fraction of HBM bandwidth reached by decode kernels; calibrate.</td></tr>
+        <tr><td>gpu_memory_utilization</td><td>0.90</td><td>vLLM default.</td></tr>
+        <tr><td>block_size</td><td>16</td><td>vLLM default.</td></tr>
+        <tr><td>max_num_seqs / max_num_batched_tokens</td><td>256 / 8192</td><td>Common vLLM values; defaults vary by version and GPU.</td></tr>
+        <tr><td>CUDA graphs, non-torch memory</td><td>0.5 GiB each</td><td>Planning allowance; check your logs.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>8. Calibration</h2>
+    <p><code>capplan calibrate</code> reads guidellm <code>benchmarks.json</code> or aiperf/genai-perf exports and fits MFU
+      and MBU by least squares on log-errors of mean TTFT and ITL, then reports per-run residuals. The bundled example
+      files are synthetic format samples, not measurements. No measured calibration ships with the project yet.</p>
+
+    <h2>Limitations</h2>
+    <ul>
+      <li>Mean-latency model: no p95/p99 tails, no request-length distributions beyond means.</li>
+      <li>No speculative decoding, prefix caching, disaggregated prefill, pipeline or expert parallelism.</li>
+      <li>Interconnect cost of tensor parallelism is folded into MFU/MBU rather than modeled.</li>
+    </ul>
+  </main>
+  <footer class="site-footer"><p>Apache-2.0. <a href="./">Calculator</a> · <a href="https://github.com/abdullahkhan-data/llm-capacity-planner">Source</a></p></footer>
+</body>
+</html>
