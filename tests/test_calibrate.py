@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from hypothesis import given, settings
+from hypothesis import example, given, settings
 from hypothesis import strategies as st
 
 from capacity_planner import (
@@ -37,7 +37,8 @@ def _synthetic(dep: Deployment, eff: Efficiency) -> list[Measurement]:
 
 
 @given(st.floats(0.1, 0.9), st.floats(0.2, 0.95))
-@settings(max_examples=15, deadline=None)
+@example(mfu=0.5, mbu=0.2)  # regression: compass search stalled on a roofline ridge
+@settings(max_examples=60, deadline=None)
 def test_fit_recovers_known_efficiency(mfu: float, mbu: float) -> None:
     dep = Deployment(load_model("qwen2.5-1.5b"), get_gpu("T4"), get_quant("fp16"), 2, 1)
     true = Efficiency(mfu, mbu)

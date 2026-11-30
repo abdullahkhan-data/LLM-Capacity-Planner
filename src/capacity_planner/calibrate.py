@@ -322,24 +322,30 @@ def fit_efficiency(
 
     steps = 24
     grid = [lo + (hi - lo) * i / steps for i in range(steps + 1)]
-    best_x, best_y = grid[-1], grid[-1]
-    best = evaluate(best_x, best_y)
-    for x in grid:
-        for y in grid:
-            value = evaluate(x, y)
-            if value < best:
-                best, best_x, best_y = value, x, y
-    step = (hi - lo) / steps
-    while step > 1e-5:
-        improved = False
-        for dx, dy in ((step, 0.0), (-step, 0.0), (0.0, step), (0.0, -step)):
-            x = min(max(best_x + dx, lo), hi)
-            y = min(max(best_y + dy, lo), hi)
-            value = evaluate(x, y)
-            if value < best - 1e-15:
-                best, best_x, best_y, improved = value, x, y, True
-        if not improved:
-            step /= 2
+    scored = sorted((evaluate(x, y), x, y) for x in grid for y in grid)
+
+    # The roofline takes max(compute time, memory time), so the loss has kinks along
+    # diagonal ridges where both bounds are close. A compass search restricted to the
+    # axes can stall on such a ridge, so we also step diagonally and refine the best
+    # few grid cells independently, keeping the overall best.
+    directions = [(1.0, 0.0), (-1.0, 0.0), (0.0, 1.0), (0.0, -1.0)]
+    directions += [(dx, dy) for dx in (1.0, -1.0) for dy in (1.0, -1.0)]
+
+    def refine(best: float, bx: float, by: float) -> tuple[float, float, float]:
+        step = (hi - lo) / steps
+        while step > 1e-7:
+            improved = False
+            for dx, dy in directions:
+                x = min(max(bx + dx * step, lo), hi)
+                y = min(max(by + dy * step, lo), hi)
+                value = evaluate(x, y)
+                if value < best - 1e-15:
+                    best, bx, by, improved = value, x, y, True
+            if not improved:
+                step /= 2
+        return best, bx, by
+
+    _, best_x, best_y = min(refine(*start) for start in scored[:5])
     eff = Efficiency(math.exp(best_x), math.exp(best_y))
     residuals = _residuals(dep, points, eff)
     return FitResult(eff, tuple(residuals), _loss(residuals))
