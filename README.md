@@ -214,8 +214,8 @@ More: [architecture](docs/architecture.md) · [design decisions](docs/adr/README
 - **Property tests** (Hypothesis) cover monotonicity in context, batch and concurrency, TP
   sharding conservation, and calibration recovery.
 - **Manifests** are parsed and shape-checked, and pinned by snapshots.
-- **JS/Python parity**: 626 checks across 21 plans, 3 manifests, 3 config parses and 2 fleets.
-- **Quality gates**: 139 tests, about 98% coverage (gate: 90%), mypy `--strict`, ruff
+- **JS/Python parity**: 678 checks across 23 plans, 3 manifests, 3 config parses and 2 fleets.
+- **Quality gates**: 142 tests, about 98% coverage (gate: 90%), mypy `--strict`, ruff
   including security rules, and pip-audit in CI.
 
 Details: [docs/validation.md](docs/validation.md).

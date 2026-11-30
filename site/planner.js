@@ -365,7 +365,10 @@ export function planMemory(s, gpu, quant, kvBytes, tp, ctx, a) {
   if (ctx < 1) throw new PlannerError("context length must be >= 1");
   const warnings = [];
   if (s.maxPositionEmbeddings && ctx > s.maxPositionEmbeddings) warnings.push(`ctx ${ctx} exceeds the model's max_position_embeddings ${s.maxPositionEmbeddings}`);
-  if (quant.compute === "fp8" && gpu.fp8_tflops === null) warnings.push(`${gpu.id} has no FP8 tensor cores: vLLM runs FP8 weight-only (W8A16), modeled at FP16 peak`);
+  // bf16_supported doubles as "compute capability >= 8.0" (Ampere+): only pre-Ampere parts lack BF16.
+  if ((quant.name === "fp8" || quant.name === "mxfp4") && !gpu.bf16_supported) warnings.push(`${gpu.id} is pre-Ampere: vLLM's ${quant.name} kernels need compute capability 8.0+, so this configuration will not load; use awq/gptq or fp16`);
+  else if (quant.compute === "fp8" && gpu.fp8_tflops === null) warnings.push(`${gpu.id} has no FP8 tensor cores: vLLM runs FP8 weight-only (W8A16), modeled at FP16 peak`);
+  if (quant.scope === "experts" && !isMoe(s)) warnings.push(`${quant.name} applies to MoE expert weights only; this model is dense, so weights stay 16-bit`);
   if (quant.name === "bf16" && !gpu.bf16_supported) warnings.push(`${gpu.id} does not support BF16; weights load as FP16 (same size)`);
   const total = gpuMemoryBytes(gpu);
   const weights = weightBytes(s, quant).total / tp;

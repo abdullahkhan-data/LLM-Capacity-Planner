@@ -48,6 +48,8 @@ PLAN_CASES: list[dict[str, Any]] = [
     {"model": "deepseek-v3", "gpu": "H200", "tp": 8, "quant": "fp8", "kv_dtype": "auto", "ctx": 32768},
     {"model": "deepseek-v3", "gpu": "MI300X", "tp": 8, "quant": "fp8", "kv_dtype": "fp8", "ctx": 65536},
     {"model": "llama-3.1-8b", "gpu": "B200", "tp": 1, "quant": "fp8", "kv_dtype": "fp8", "ctx": 131072},
+    {"model": "qwen2.5-1.5b", "gpu": "T4", "tp": 1, "quant": "fp8", "kv_dtype": "auto", "ctx": 4096},
+    {"model": "llama-3.2-3b", "gpu": "L4", "tp": 1, "quant": "mxfp4", "kv_dtype": "auto", "ctx": 8192},
 ]
 # Shared workload/SLO settings for every plan case (overridable per case).
 WORKLOAD: dict[str, Any] = {

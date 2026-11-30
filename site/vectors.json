@@ -1028,6 +1028,112 @@
     "output_tokens_per_s": 21623.86391535746,
     "requests_per_s": 84.46821841936507
    }
+  },
+  {
+   "input": {
+    "prompt": 1024,
+    "output": 256,
+    "mfu": 0.5,
+    "mbu": 0.7,
+    "ttft_ms": 1000.0,
+    "itl_ms": 50.0,
+    "gpu_memory_utilization": 0.9,
+    "max_num_seqs": 256,
+    "model": "qwen2.5-1.5b",
+    "gpu": "T4",
+    "tp": 1,
+    "quant": "fp8",
+    "kv_dtype": "auto",
+    "ctx": 4096
+   },
+   "output": {
+    "params_total": 1543714304,
+    "params_active": 1543714304,
+    "compute_params": 1543714304,
+    "weights_bytes": 1777232896.0,
+    "prefill_flops": 3251809288192.0,
+    "kv_bytes_per_token": 28672,
+    "kv_bytes_per_seq": 117440512,
+    "activation_bytes": 533069824.0,
+    "kv_pool_bytes": 12077837721.6,
+    "kv_cache_tokens": 421232,
+    "max_concurrent_seqs": 102,
+    "fits": true,
+    "warnings": [
+     "T4 is pre-Ampere: vLLM's fp8 kernels need compute capability 8.0+, so this configuration will not load; use awq/gptq or fp16"
+    ],
+    "slo_max_concurrency": 78,
+    "slo_limited_by": "itl",
+    "max_num_seqs": 78,
+    "vllm_command": "vllm serve Qwen/Qwen2.5-1.5B-Instruct \\\n  --served-model-name qwen2.5-1.5b \\\n  --tensor-parallel-size 1 \\\n  --max-model-len 4096 \\\n  --gpu-memory-utilization 0.9 \\\n  --max-num-seqs 78 \\\n  --max-num-batched-tokens 8192 \\\n  --quantization fp8 \\\n  --dtype half \\\n  --port 8000\n",
+    "notes": [
+     "T4 is pre-Ampere: vLLM's fp8 kernels need compute capability 8.0+, so this configuration will not load; use awq/gptq or fp16",
+     "--quantization fp8 quantizes BF16 weights at load time; drop it for an FP8 checkpoint."
+    ],
+    "sharing": [
+     "T4 has no MIG. The model needs 2.3 GiB for one sequence, so two replicas could share a GPU via time-slicing, each with --gpu-memory-utilization <= 0.45. Time-slicing gives no memory or fault isolation."
+    ],
+    "concurrency": 78,
+    "prefill_s": 0.1000556704059077,
+    "decode_s": 0.019435643428571427,
+    "ttft_s": 0.17599354390439256,
+    "itl_s": 0.04953051304284835,
+    "output_tokens_per_s": 1562.4575737252842,
+    "requests_per_s": 6.103349897364391
+   }
+  },
+  {
+   "input": {
+    "prompt": 1024,
+    "output": 256,
+    "mfu": 0.5,
+    "mbu": 0.7,
+    "ttft_ms": 1000.0,
+    "itl_ms": 50.0,
+    "gpu_memory_utilization": 0.9,
+    "max_num_seqs": 256,
+    "model": "llama-3.2-3b",
+    "gpu": "L4",
+    "tp": 1,
+    "quant": "mxfp4",
+    "kv_dtype": "auto",
+    "ctx": 8192
+   },
+   "output": {
+    "params_total": 3212749824,
+    "params_active": 3212749824,
+    "compute_params": 3212749824,
+    "weights_bytes": 6425499648.0,
+    "prefill_flops": 6760276426752.0,
+    "kv_bytes_per_token": 114688,
+    "kv_bytes_per_seq": 939524096,
+    "activation_bytes": 584318976.0,
+    "kv_pool_bytes": 15109262950.400002,
+    "kv_cache_tokens": 131728,
+    "max_concurrent_seqs": 16,
+    "fits": true,
+    "warnings": [
+     "mxfp4 applies to MoE expert weights only; this model is dense, so weights stay 16-bit"
+    ],
+    "slo_max_concurrency": 18,
+    "slo_limited_by": "itl",
+    "max_num_seqs": 18,
+    "vllm_command": "vllm serve meta-llama/Llama-3.2-3B-Instruct \\\n  --served-model-name llama-3.2-3b \\\n  --tensor-parallel-size 1 \\\n  --max-model-len 8192 \\\n  --gpu-memory-utilization 0.9 \\\n  --max-num-seqs 18 \\\n  --max-num-batched-tokens 8192 \\\n  --port 8000\n",
+    "notes": [
+     "mxfp4 applies to MoE expert weights only; this model is dense, so weights stay 16-bit",
+     "MXFP4 is the native format of the gpt-oss checkpoints; no --quantization flag is needed."
+    ],
+    "sharing": [
+     "L4 has no MIG. The model needs 7.4 GiB for one sequence, so two replicas could share a GPU via time-slicing, each with --gpu-memory-utilization <= 0.45. Time-slicing gives no memory or fault isolation."
+    ],
+    "concurrency": 18,
+    "prefill_s": 0.11174010622730579,
+    "decode_s": 0.04192223817142857,
+    "ttft_s": 0.12152721154540329,
+    "itl_s": 0.0493424796005856,
+    "output_tokens_per_s": 361.5985229982439,
+    "requests_per_s": 1.4124942304618902
+   }
   }
  ],
  "manifests": [
