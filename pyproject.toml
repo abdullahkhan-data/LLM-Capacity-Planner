@@ -34,7 +34,7 @@ capplan = "capacity_planner.cli:app"
 
 [project.urls]
 Homepage = "https://github.com/abdullahkhan-data/llm-capacity-planner"
-Calculator = "https://abdullahkhan-data.github.io/llm-capacity-planner/"
+Calculator = "https://abdullahkhan-data.github.io/LLM-Capacity-Planner/"
 Documentation = "https://github.com/abdullahkhan-data/llm-capacity-planner/blob/main/docs/methodology.md"
 Issues = "https://github.com/abdullahkhan-data/llm-capacity-planner/issues"
 

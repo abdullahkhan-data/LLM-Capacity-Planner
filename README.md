@@ -7,12 +7,12 @@ costs, and the `vllm serve` command plus Kubernetes/OpenShift manifests to deplo
 calibrate it with guidellm or aiperf results from your own hardware.
 
 [![CI](https://github.com/abdullahkhan-data/llm-capacity-planner/actions/workflows/ci.yml/badge.svg)](https://github.com/abdullahkhan-data/llm-capacity-planner/actions/workflows/ci.yml)
-[![Pages](https://github.com/abdullahkhan-data/llm-capacity-planner/actions/workflows/pages.yml/badge.svg)](https://abdullahkhan-data.github.io/llm-capacity-planner/)
+[![Pages](https://github.com/abdullahkhan-data/llm-capacity-planner/actions/workflows/pages.yml/badge.svg)](https://abdullahkhan-data.github.io/LLM-Capacity-Planner/)
 ![Python](https://img.shields.io/badge/python-3.12%20%7C%203.13-blue)
 ![mypy](https://img.shields.io/badge/mypy-strict-blue)
 [![License](https://img.shields.io/badge/license-Apache--2.0-green)](LICENSE)
 
-**[Open the calculator](https://abdullahkhan-data.github.io/llm-capacity-planner/)**: it runs in
+**[Open the calculator](https://abdullahkhan-data.github.io/LLM-Capacity-Planner/)**: it runs in
 your browser, nothing is uploaded, and the math is identical to the Python package (checked by
 parity tests).
 

@@ -8,7 +8,7 @@ authors:
 version: 0.1.0
 license: Apache-2.0
 repository-code: "https://github.com/abdullahkhan-data/llm-capacity-planner"
-url: "https://abdullahkhan-data.github.io/llm-capacity-planner/"
+url: "https://abdullahkhan-data.github.io/LLM-Capacity-Planner/"
 abstract: >-
   A Python library, CLI, HTTP API and static web calculator that size LLM serving deployments
   from Hugging Face model configs and GPU datasheets: weight and KV-cache memory (GQA, MLA,
