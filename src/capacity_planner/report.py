@@ -148,6 +148,7 @@ def fit_dict(fit: FitResult) -> dict[str, Any]:
         "mbu": fit.efficiency.mbu,
         "rmse_log": fit.rmse_log,
         "mean_abs_pct_error": fit.mean_abs_pct_error,
+        "underdetermined": fit.underdetermined,
         "residuals": [
             {
                 "run": r.label,
