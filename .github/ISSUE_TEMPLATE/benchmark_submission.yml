@@ -1,0 +1,42 @@
+name: Benchmark submission (calibration data)
+description: Share a guidellm or aiperf result so the latency model can be validated on more hardware.
+labels: [calibration-data]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. Only submit results you ran yourself on hardware you are allowed to benchmark publicly.
+        Attach the raw export (guidellm `benchmarks.json` or aiperf `profile_export_aiperf.json`/CSV).
+  - type: input
+    id: hardware
+    attributes:
+      label: GPU and count
+      placeholder: "1x T4 16GB (Kaggle)"
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Model, quantization and KV-cache dtype
+      placeholder: "Qwen/Qwen2.5-1.5B-Instruct, fp16, auto"
+    validations:
+      required: true
+  - type: input
+    id: engine
+    attributes:
+      label: Serving engine, version and flags
+      placeholder: "vllm 0.x.y, --max-model-len 4096 --gpu-memory-utilization 0.9"
+    validations:
+      required: true
+  - type: textarea
+    id: capplan
+    attributes:
+      label: capplan calibrate output
+      render: text
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Consent
+      options:
+        - label: I ran this benchmark myself, may publish it under Apache-2.0, and it contains no confidential information.
+          required: true
