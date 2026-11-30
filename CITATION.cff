@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "llm-capacity-planner: first-principles, calibratable capacity planning for LLM serving"
+type: software
+authors:
+  - family-names: Khan
+    given-names: Abdullah
+version: 0.1.0
+license: Apache-2.0
+repository-code: "https://github.com/abdullahkhan-data/llm-capacity-planner"
+url: "https://abdullahkhan-data.github.io/llm-capacity-planner/"
+abstract: >-
+  A Python library, CLI, HTTP API and static web calculator that size LLM serving deployments
+  from Hugging Face model configs and GPU datasheets: weight and KV-cache memory (GQA, MLA,
+  sliding-window, MoE, quantization), vLLM memory accounting, roofline latency, SLO-safe
+  concurrency, fleet cost, and Kubernetes/OpenShift deployment manifests. Efficiency factors can
+  be calibrated with guidellm or aiperf results.
+keywords:
+  - large language models
+  - inference
+  - capacity planning
+  - vLLM
+  - KV cache
+  - roofline model
