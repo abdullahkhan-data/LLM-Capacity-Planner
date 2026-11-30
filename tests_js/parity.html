@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>planner.js parity</title>
+</head>
+<body>
+  <h1>JS/Python parity</h1>
+  <p>Serve the repository root over HTTP (for example <code>python -m http.server</code>) and open
+    <code>/tests_js/parity.html</code>.</p>
+  <pre id="result">running</pre>
+  <script type="module">
+    import * as planner from "../site/planner.js";
+    import { runParity } from "./parity_core.mjs";
+
+    const out = document.getElementById("result");
+    try {
+      const get = (p) => fetch(p).then((r) => r.json());
+      const [vectors, models, gpus] = await Promise.all([
+        get("../site/vectors.json"), get("../site/data/models.json"), get("../site/data/gpus.json"),
+      ]);
+      const { checks, failures } = runParity(planner, vectors, models, gpus);
+      out.textContent = (failures.length ? "FAIL" : "PASS") + ` ${checks - failures.length}/${checks}\n` + failures.join("\n");
+      out.dataset.status = failures.length ? "fail" : "pass";
+    } catch (err) {
+      out.textContent = `ERROR ${err && err.stack ? err.stack : err}`;
+      out.dataset.status = "error";
+    }
+  </script>
+</body>
+</html>
