@@ -74,6 +74,17 @@ def test_ranking_and_recommendation() -> None:
     assert "Runner-up" in unpriced.recommendation
 
 
+def test_min_replicas_floor() -> None:
+    spec = load_model("llama-3.1-8b")
+    cand = [FleetCandidate(get_gpu("H100-SXM"), 1, "fp8", "auto", 2.0)]
+    one = plan_fleet(spec, cand, TrafficProfile(0.1, 500, 100), SloTarget(1000, 50))
+    two = plan_fleet(spec, cand, TrafficProfile(0.1, 500, 100), SloTarget(1000, 50), min_replicas=2)
+    assert (one.options[0].replicas, two.options[0].replicas) == (1, 2)
+    assert two.options[0].peak_utilization == pytest.approx(one.options[0].peak_utilization / 2)
+    with pytest.raises(PlannerError):
+        plan_fleet(spec, cand, TrafficProfile(0.1, 500, 100), SloTarget(1000, 50), min_replicas=0)
+
+
 def test_no_feasible_and_slo_miss() -> None:
     spec = load_model("llama-3.3-70b")
     traffic = TrafficProfile(1.0, 1000, 100)

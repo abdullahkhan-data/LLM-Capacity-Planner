@@ -147,6 +147,7 @@ FLEET_CASES: list[dict[str, Any]] = [
         "output_max": 2000,
         "ttft_ms": 800.0,
         "itl_ms": 40.0,
+        "min_replicas": 2,
     },
 ]
 
@@ -256,7 +257,9 @@ def _fleet_case(case: dict[str, Any]) -> dict[str, Any]:
     traffic = TrafficProfile(
         case["rps"], case["prompt"], case["output"], case["prompt_max"], case["output_max"], case["peak_factor"]
     )
-    result = plan_fleet(spec, candidates, traffic, SloTarget(case["ttft_ms"], case["itl_ms"]))
+    result = plan_fleet(
+        spec, candidates, traffic, SloTarget(case["ttft_ms"], case["itl_ms"]), min_replicas=case.get("min_replicas", 1)
+    )
     return {
         "input": case,
         "output": {

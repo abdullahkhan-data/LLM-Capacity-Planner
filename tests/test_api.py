@@ -76,10 +76,12 @@ def test_fleet_endpoint() -> None:
         "output_tokens_mean": 200,
         "ttft_ms": 1500,
         "itl_ms": 60,
+        "min_replicas": 2,
     }
     r = client.post("/v1/fleet", json=body)
     assert r.status_code == 200, r.text
     assert r.json()["recommendation"].startswith("Recommended")
+    assert all(o["replicas"] >= 2 for o in r.json()["options"] if o["feasible"])
     body["candidates"] = [{"gpu": "V100"}]
     assert client.post("/v1/fleet", json=body).status_code == 422
 
