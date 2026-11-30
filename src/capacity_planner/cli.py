@@ -120,13 +120,19 @@ def _prices(items: list[str] | None, use_examples: bool) -> dict[str, float]:
     return prices
 
 
-@app.callback()
-def _main(
-    version: Annotated[bool, typer.Option("--version", help="Show the version and exit.")] = False,
-) -> None:
-    if version:
+def _show_version(value: bool) -> None:
+    if value:
         typer.echo(f"capplan {__version__}")
         raise typer.Exit
+
+
+@app.callback()
+def _main(
+    version: Annotated[
+        bool, typer.Option("--version", help="Show the version and exit.", callback=_show_version, is_eager=True)
+    ] = False,
+) -> None:
+    """Plan LLM serving capacity from first principles."""
 
 
 # ------------------------------------------------------------------------- catalogs
@@ -641,6 +647,8 @@ def calibrate(
         f"[bold]MBU = {fit.efficiency.mbu:.3f}[/]  "
         f"(RMSE of log error {fit.rmse_log:.3f}, mean |error| {fit.mean_abs_pct_error:.1f}%)"
     )
+    if fit.underdetermined:
+        console.print("[yellow]warning:[/] one run cannot validate the model; benchmark several concurrency levels.")
     table = Table(title="Residuals")
     for col in ("run", "metric", "measured ms", "predicted ms", "error"):
         table.add_column(col, justify="left" if col in ("run", "metric") else "right")

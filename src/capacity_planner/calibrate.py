@@ -180,6 +180,8 @@ def _norm_metric(name: str) -> str:
 def _csv_sections(text: str) -> Iterator[list[list[str]]]:
     section: list[list[str]] = []
     for row in csv.reader(io.StringIO(text)):
+        if row and row[0].lstrip().startswith("#"):
+            continue  # comment line (not produced by the tools; allowed in examples)
         if not row or not any(cell.strip() for cell in row):
             if section:
                 yield section
@@ -269,6 +271,11 @@ class FitResult:
     @property
     def rmse_log(self) -> float:
         return math.sqrt(self.loss / len(self.residuals)) if self.residuals else 0.0
+
+    @property
+    def underdetermined(self) -> bool:
+        """Two parameters fitted to two or fewer residuals always fit exactly."""
+        return len(self.residuals) <= 2
 
     @property
     def mean_abs_pct_error(self) -> float:
