@@ -1,0 +1,342 @@
+{
+  "_comment": "Per-GPU datasheet figures. TFLOPS are DENSE tensor-core peaks (vendors often headline 2:4 structured-sparsity numbers, which are exactly 2x these). memory_gib treats the vendor 'GB' capacity as GiB of device memory; usable memory reported by nvidia-smi / rocm-smi is typically a few percent lower. fp8_tflops is null where the GPU has no FP8 tensor cores. example_usd_per_hour values are illustrative placeholders for the calculator UI, not quotes from any provider: always enter your own price. k8s_product_label is the NVIDIA GPU Feature Discovery value of nvidia.com/gpu.product (verify on your nodes with `kubectl get nodes -L nvidia.com/gpu.product`). mig_profiles come from the NVIDIA MIG user guide (https://docs.nvidia.com/datacenter/tesla/mig-user-guide/supported-mig-profiles.html), excluding the full-GPU 7g profile and +me variants.",
+  "snapshot_date": "2026-11-30",
+  "gpus": [
+    {
+      "id": "H100-SXM",
+      "name": "NVIDIA H100 SXM5 80GB",
+      "memory_gib": 80,
+      "bandwidth_gbps": 3350,
+      "bf16_tflops": 989.4,
+      "fp8_tflops": 1978.9,
+      "bf16_supported": true,
+      "example_usd_per_hour": 3.0,
+      "source_url": "https://www.nvidia.com/en-us/data-center/h100/",
+      "notes": "Datasheet: BF16 1,979 / FP8 3,958 TFLOPS with sparsity; dense is half.",
+      "k8s_resource": "nvidia.com/gpu",
+      "k8s_product_label": "NVIDIA-H100-80GB-HBM3",
+      "mig_profiles": [
+        {
+          "name": "1g.10gb",
+          "compute_sevenths": 1,
+          "memory_eighths": 1
+        },
+        {
+          "name": "1g.20gb",
+          "compute_sevenths": 1,
+          "memory_eighths": 2
+        },
+        {
+          "name": "2g.20gb",
+          "compute_sevenths": 2,
+          "memory_eighths": 2
+        },
+        {
+          "name": "3g.40gb",
+          "compute_sevenths": 3,
+          "memory_eighths": 4
+        },
+        {
+          "name": "4g.40gb",
+          "compute_sevenths": 4,
+          "memory_eighths": 4
+        }
+      ]
+    },
+    {
+      "id": "H100-PCIe",
+      "name": "NVIDIA H100 PCIe 80GB",
+      "memory_gib": 80,
+      "bandwidth_gbps": 2000,
+      "bf16_tflops": 756.5,
+      "fp8_tflops": 1513.0,
+      "bf16_supported": true,
+      "example_usd_per_hour": 2.5,
+      "source_url": "https://www.nvidia.com/content/dam/en-zz/Solutions/gtcs22/data-center/h100/PB-11133-001_v01.pdf",
+      "notes": "Product brief: BF16 1,513 / FP8 3,026 TFLOPS with sparsity; HBM2e 2 TB/s.",
+      "k8s_resource": "nvidia.com/gpu",
+      "k8s_product_label": "NVIDIA-H100-PCIe",
+      "mig_profiles": [
+        {
+          "name": "1g.10gb",
+          "compute_sevenths": 1,
+          "memory_eighths": 1
+        },
+        {
+          "name": "1g.20gb",
+          "compute_sevenths": 1,
+          "memory_eighths": 2
+        },
+        {
+          "name": "2g.20gb",
+          "compute_sevenths": 2,
+          "memory_eighths": 2
+        },
+        {
+          "name": "3g.40gb",
+          "compute_sevenths": 3,
+          "memory_eighths": 4
+        },
+        {
+          "name": "4g.40gb",
+          "compute_sevenths": 4,
+          "memory_eighths": 4
+        }
+      ]
+    },
+    {
+      "id": "H200",
+      "name": "NVIDIA H200 SXM 141GB",
+      "memory_gib": 141,
+      "bandwidth_gbps": 4800,
+      "bf16_tflops": 989.4,
+      "fp8_tflops": 1978.9,
+      "bf16_supported": true,
+      "example_usd_per_hour": 3.5,
+      "source_url": "https://www.nvidia.com/en-us/data-center/h200/",
+      "notes": "Same compute as H100 SXM; HBM3e 4.8 TB/s.",
+      "k8s_resource": "nvidia.com/gpu",
+      "k8s_product_label": "NVIDIA-H200",
+      "mig_profiles": [
+        {
+          "name": "1g.18gb",
+          "compute_sevenths": 1,
+          "memory_eighths": 1
+        },
+        {
+          "name": "1g.35gb",
+          "compute_sevenths": 1,
+          "memory_eighths": 2
+        },
+        {
+          "name": "2g.35gb",
+          "compute_sevenths": 2,
+          "memory_eighths": 2
+        },
+        {
+          "name": "3g.71gb",
+          "compute_sevenths": 3,
+          "memory_eighths": 4
+        },
+        {
+          "name": "4g.71gb",
+          "compute_sevenths": 4,
+          "memory_eighths": 4
+        }
+      ]
+    },
+    {
+      "id": "B200",
+      "name": "NVIDIA B200 (HGX/DGX B200, per GPU)",
+      "memory_gib": 180,
+      "bandwidth_gbps": 8000,
+      "bf16_tflops": 2250,
+      "fp8_tflops": 4500,
+      "bf16_supported": true,
+      "example_usd_per_hour": 5.0,
+      "source_url": "https://www.nvidia.com/en-us/data-center/dgx-b200/",
+      "notes": "Derived from the 8-GPU DGX B200 system: 1,440 GB, 64 TB/s, 72 PFLOPS FP8 with sparsity (dense is half). BF16 dense taken as half of FP8 dense.",
+      "k8s_resource": "nvidia.com/gpu",
+      "k8s_product_label": "NVIDIA-B200",
+      "mig_profiles": [
+        {
+          "name": "1g.23gb",
+          "compute_sevenths": 1,
+          "memory_eighths": 1
+        },
+        {
+          "name": "1g.45gb",
+          "compute_sevenths": 1,
+          "memory_eighths": 2
+        },
+        {
+          "name": "2g.45gb",
+          "compute_sevenths": 2,
+          "memory_eighths": 2
+        },
+        {
+          "name": "3g.90gb",
+          "compute_sevenths": 3,
+          "memory_eighths": 4
+        },
+        {
+          "name": "4g.90gb",
+          "compute_sevenths": 4,
+          "memory_eighths": 4
+        }
+      ]
+    },
+    {
+      "id": "A100-80GB",
+      "name": "NVIDIA A100 SXM4 80GB",
+      "memory_gib": 80,
+      "bandwidth_gbps": 2039,
+      "bf16_tflops": 312,
+      "fp8_tflops": null,
+      "bf16_supported": true,
+      "example_usd_per_hour": 1.8,
+      "source_url": "https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/pdf/nvidia-a100-datasheet-us-nvidia-1758950-r4-web.pdf",
+      "notes": "Datasheet: BF16 312 dense / 624 sparse TFLOPS; no FP8 tensor cores.",
+      "k8s_resource": "nvidia.com/gpu",
+      "k8s_product_label": "NVIDIA-A100-SXM4-80GB",
+      "mig_profiles": [
+        {
+          "name": "1g.10gb",
+          "compute_sevenths": 1,
+          "memory_eighths": 1
+        },
+        {
+          "name": "1g.20gb",
+          "compute_sevenths": 1,
+          "memory_eighths": 2
+        },
+        {
+          "name": "2g.20gb",
+          "compute_sevenths": 2,
+          "memory_eighths": 2
+        },
+        {
+          "name": "3g.40gb",
+          "compute_sevenths": 3,
+          "memory_eighths": 4
+        },
+        {
+          "name": "4g.40gb",
+          "compute_sevenths": 4,
+          "memory_eighths": 4
+        }
+      ]
+    },
+    {
+      "id": "A100-40GB",
+      "name": "NVIDIA A100 SXM4 40GB",
+      "memory_gib": 40,
+      "bandwidth_gbps": 1555,
+      "bf16_tflops": 312,
+      "fp8_tflops": null,
+      "bf16_supported": true,
+      "example_usd_per_hour": 1.3,
+      "source_url": "https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/pdf/nvidia-a100-datasheet-us-nvidia-1758950-r4-web.pdf",
+      "notes": "Datasheet: HBM2 1,555 GB/s.",
+      "k8s_resource": "nvidia.com/gpu",
+      "k8s_product_label": "NVIDIA-A100-SXM4-40GB",
+      "mig_profiles": [
+        {
+          "name": "1g.5gb",
+          "compute_sevenths": 1,
+          "memory_eighths": 1
+        },
+        {
+          "name": "1g.10gb",
+          "compute_sevenths": 1,
+          "memory_eighths": 2
+        },
+        {
+          "name": "2g.10gb",
+          "compute_sevenths": 2,
+          "memory_eighths": 2
+        },
+        {
+          "name": "3g.20gb",
+          "compute_sevenths": 3,
+          "memory_eighths": 4
+        },
+        {
+          "name": "4g.20gb",
+          "compute_sevenths": 4,
+          "memory_eighths": 4
+        }
+      ]
+    },
+    {
+      "id": "L40S",
+      "name": "NVIDIA L40S 48GB",
+      "memory_gib": 48,
+      "bandwidth_gbps": 864,
+      "bf16_tflops": 362.05,
+      "fp8_tflops": 733,
+      "bf16_supported": true,
+      "example_usd_per_hour": 1.0,
+      "source_url": "https://www.nvidia.com/en-us/data-center/l40s/",
+      "notes": "Datasheet: BF16 362.05 / 733 sparse; FP8 733 / 1,466 sparse. GDDR6 with ECC.",
+      "k8s_resource": "nvidia.com/gpu",
+      "k8s_product_label": "NVIDIA-L40S",
+      "mig_profiles": []
+    },
+    {
+      "id": "L4",
+      "name": "NVIDIA L4 24GB",
+      "memory_gib": 24,
+      "bandwidth_gbps": 300,
+      "bf16_tflops": 121,
+      "fp8_tflops": 242.5,
+      "bf16_supported": true,
+      "example_usd_per_hour": 0.5,
+      "source_url": "https://www.nvidia.com/en-us/data-center/l4/",
+      "notes": "Datasheet lists BF16 242 / FP8 485 TFLOPS with sparsity; 'one-half lower without sparsity'.",
+      "k8s_resource": "nvidia.com/gpu",
+      "k8s_product_label": "NVIDIA-L4",
+      "mig_profiles": []
+    },
+    {
+      "id": "A10G",
+      "name": "NVIDIA A10G 24GB (AWS variant of A10)",
+      "memory_gib": 24,
+      "bandwidth_gbps": 600,
+      "bf16_tflops": 70,
+      "fp8_tflops": null,
+      "bf16_supported": true,
+      "example_usd_per_hour": 0.6,
+      "source_url": "https://www.baseten.co/blog/nvidia-a10-vs-a10g-for-ml-model-inference/",
+      "notes": "NVIDIA publishes no A10G datasheet. 70 TFLOPS FP16 tensor is the commonly cited figure (the A10 datasheet lists 125). Treat as approximate.",
+      "k8s_resource": "nvidia.com/gpu",
+      "k8s_product_label": "NVIDIA-A10G",
+      "mig_profiles": []
+    },
+    {
+      "id": "T4",
+      "name": "NVIDIA T4 16GB",
+      "memory_gib": 16,
+      "bandwidth_gbps": 320,
+      "bf16_tflops": 65,
+      "fp8_tflops": null,
+      "bf16_supported": false,
+      "example_usd_per_hour": 0.35,
+      "source_url": "https://www.nvidia.com/en-us/data-center/tesla-t4/",
+      "notes": "Turing: no BF16 or FP8 tensor cores; 65 TFLOPS is FP16 mixed precision. bf16 checkpoints run as fp16 (same bytes).",
+      "k8s_resource": "nvidia.com/gpu",
+      "k8s_product_label": "Tesla-T4",
+      "mig_profiles": []
+    },
+    {
+      "id": "RTX-4090",
+      "name": "NVIDIA GeForce RTX 4090 24GB",
+      "memory_gib": 24,
+      "bandwidth_gbps": 1008,
+      "bf16_tflops": 165.2,
+      "fp8_tflops": 330.3,
+      "bf16_supported": true,
+      "example_usd_per_hour": 0.4,
+      "source_url": "https://images.nvidia.com/aem-dam/Solutions/geforce/ada/nvidia-ada-gpu-architecture.pdf",
+      "notes": "Ada whitepaper, dense with FP32 accumulate (what inference kernels use). FP16-accumulate peaks are 2x higher.",
+      "k8s_resource": "nvidia.com/gpu",
+      "k8s_product_label": "NVIDIA-GeForce-RTX-4090",
+      "mig_profiles": []
+    },
+    {
+      "id": "MI300X",
+      "name": "AMD Instinct MI300X 192GB",
+      "memory_gib": 192,
+      "bandwidth_gbps": 5300,
+      "bf16_tflops": 1307.4,
+      "fp8_tflops": 2614.9,
+      "bf16_supported": true,
+      "example_usd_per_hour": 3.0,
+      "source_url": "https://www.amd.com/en/products/accelerators/instinct/mi300/mi300x.html",
+      "notes": "Dense peaks (with sparsity: 2,614.9 BF16 / 5,229.8 FP8).",
+      "k8s_resource": "amd.com/gpu",
+      "k8s_product_label": null,
+      "mig_profiles": []
+    }
+  ]
+}
